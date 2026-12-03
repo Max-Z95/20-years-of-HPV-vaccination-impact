@@ -1,6 +1,6 @@
 # PRIME batch run
-# scenario 1: Vaccinating 14-year-old 2006-2024, real-world coverage from WHO website
-# scenario 2 (what-if): Vaccinating 14-year-old 2006-2024, 90% coverage
+# scenario 1 (real-world coverage): Vaccinating 14-year-old 2006-2025, real-world coverage from WHO website
+# scenario 2 (theoretical best-case): Vaccinating 14-year-old 2006-2025, 90% coverage
 library(data.table)
 library(readr)
 library(doParallel)
@@ -9,7 +9,7 @@ library(prime)
 setDTthreads(threads = parallel::detectCores())
 
 # Read real world data
-batch_data <- read_csv("data/realworld_coverage_firstdose.csv")
+batch_data <- read_csv("data/Coverage.csv")
 batch_data <- as.data.table(batch_data)
 
 batch_run_obs <- batch_data[, .(
@@ -34,7 +34,7 @@ batch_run_obs <- batch_run_obs[
 ]
 
 # 1. Real world scenario run
-cat("Running OBSERVED rollout scenario...\n")
+cat("Running real-world scenario...\n")
 
 RegisterBatchData(batch_run_obs, force = TRUE)
 .data.batch[, vaccine := "4vHPV"]
@@ -80,10 +80,11 @@ out_file <- paste0(
 fwrite(results_observed, out_file)
 
 
-# 2. What if scenario run
-cat("Running WHAT-IF scenario (2006–2024, age 14, 90%)...\n")
+# 2. Theoretical best-case scenario run
+cat("Running best-case scenario (2006–2025, age 14, 90%)...\n")
+# need to convert all coverage in the data/Coverage.csv to 90% first before running the following
 
-batch_data <- fread("data/coverageallcountry.csv")
+batch_data <- fread("data/Coverage.csv")
 
 batch_whatif <- batch_data[, .(
   country_code,
